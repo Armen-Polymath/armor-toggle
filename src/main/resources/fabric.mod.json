@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "armor_toggle",
+  "version": "${version}",
+  "name": "Armor Toggle",
+  "description": "Choose which armor pieces you see on yourself and other players.",
+  "authors": ["Armen-Polymath"],
+  "contact": {
+    "sources": "https://github.com/Armen-Polymath/armor-toggle",
+    "issues": "https://github.com/Armen-Polymath/armor-toggle/issues"
+  },
+  "license": "MIT",
+  "environment": "client",
+  "depends": {
+    "fabricloader": ">=${loader}",
+    "minecraft": "=${minecraft}",
+    "java": ">=25",
+    "fabric-api": ">=${api}"
+  },
+  "suggests": {
+    "modmenu": "*"
+  }
+}
