@@ -50,3 +50,13 @@ jar {
 test {
     useJUnitPlatform()
 }
+
+if (providers.gradleProperty('clientTests').isPresent()) {
+    fabricApi.configureTests {
+        createSourceSet = true
+        modId = 'armor_toggle_test'
+        enableGameTests = false
+        enableClientGameTests = true
+        clearRunDirectory = false
+    }
+}
