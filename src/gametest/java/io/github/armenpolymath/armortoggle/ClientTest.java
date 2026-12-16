@@ -31,6 +31,12 @@ public class ClientTest implements FabricClientGameTest {
             long keys = Arrays.stream(client.options.keyMappings)
                     .filter(key -> key.getName().startsWith("key.armor_toggle.")).count();
             check(keys == 4, "Missing native controls");
+            for (var key : client.options.keyMappings) {
+                if (!key.getName().startsWith("key.armor_toggle.")) continue;
+                for (var other : client.options.keyMappings) {
+                    check(key == other || !key.same(other), key.getName() + " overlaps " + other.getName());
+                }
+            }
             if (FabricLoader.getInstance().isModLoaded("modmenu")) {
                 var parent = client.gui.screen();
                 client.gui.setScreen(com.terraformersmc.modmenu.ModMenu.getConfigScreen("armor_toggle", parent));
@@ -59,21 +65,21 @@ public class ClientTest implements FabricClientGameTest {
 
             camera(context, CameraType.THIRD_PERSON_FRONT, "front_shown");
             inventory(context, "inventory_shown");
-            press(context, InputConstants.KEY_J, Mode.HIDE_SELF);
+            press(context, InputConstants.KEY_LBRACKET, Mode.HIDE_SELF);
             shot(context, "front_hidden");
             inventory(context, "inventory_hidden");
             camera(context, CameraType.THIRD_PERSON_BACK, "back_hidden");
-            press(context, InputConstants.KEY_J, Mode.SHOW_ALL);
+            press(context, InputConstants.KEY_LBRACKET, Mode.SHOW_ALL);
             shot(context, "back_shown");
             camera(context, CameraType.FIRST_PERSON, "first_shown");
             for (var mode : new Mode[]{Mode.HIDE_SELF, Mode.HIDE_OTHERS, Mode.HIDE_ALL, Mode.SHOW_ALL}) {
                 press(context, InputConstants.KEY_U, mode);
                 if (mode == Mode.HIDE_SELF) shot(context, "first_hidden");
             }
-            press(context, InputConstants.KEY_K, Mode.HIDE_OTHERS);
-            press(context, InputConstants.KEY_J, Mode.HIDE_ALL);
-            press(context, InputConstants.KEY_K, Mode.HIDE_SELF);
-            press(context, InputConstants.KEY_J, Mode.SHOW_ALL);
+            press(context, InputConstants.KEY_RBRACKET, Mode.HIDE_OTHERS);
+            press(context, InputConstants.KEY_LBRACKET, Mode.HIDE_ALL);
+            press(context, InputConstants.KEY_RBRACKET, Mode.HIDE_SELF);
+            press(context, InputConstants.KEY_LBRACKET, Mode.SHOW_ALL);
             world.getServer().runOnServer(server -> baseline.verify(connection.getServerPlayer()));
             context.runOnClient(client -> local.verify(client.player));
         }

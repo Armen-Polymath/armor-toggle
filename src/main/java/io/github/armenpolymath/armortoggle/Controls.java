@@ -17,8 +17,8 @@ final class Controls {
     }
 
     static void register() {
-        var self = key("self", InputConstants.KEY_J);
-        var others = key("others", InputConstants.KEY_K);
+        var self = key("self", InputConstants.KEY_LBRACKET);
+        var others = key("others", InputConstants.KEY_RBRACKET);
         var cycle = key("cycle", InputConstants.KEY_U);
         var settings = key("settings", InputConstants.KEY_Y);
 
