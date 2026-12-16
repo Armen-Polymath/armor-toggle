@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "package": "io.github.armenpolymath.armortoggle.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "AvatarRendererMixin",
+    "HumanoidArmorLayerMixin",
+    "WingsLayerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

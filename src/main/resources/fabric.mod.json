@@ -11,6 +11,10 @@
   },
   "license": "MIT",
   "environment": "client",
+  "entrypoints": {
+    "client": ["io.github.armenpolymath.armortoggle.ArmorToggle"]
+  },
+  "mixins": ["armor_toggle.mixins.json"],
   "depends": {
     "fabricloader": ">=${loader}",
     "minecraft": "=${minecraft}",
