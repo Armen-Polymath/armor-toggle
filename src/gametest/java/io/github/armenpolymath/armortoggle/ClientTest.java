@@ -8,6 +8,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -15,6 +16,7 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 
 import java.util.Arrays;
 import java.util.List;
@@ -28,6 +30,7 @@ public class ClientTest implements FabricClientGameTest {
     public void runTest(ClientGameTestContext context) {
         context.waitForScreen(TitleScreen.class);
         context.runOnClient(client -> {
+            if (Boolean.getBoolean("armor_toggle.verifyRestart")) SettingsTest.checkSaved();
             long keys = Arrays.stream(client.options.keyMappings)
                     .filter(key -> key.getName().startsWith("key.armor_toggle.")).count();
             check(keys == 4, "Missing native controls");
@@ -57,7 +60,11 @@ public class ClientTest implements FabricClientGameTest {
             var local = context.computeOnClient(client -> Outfit.snapshot(client.player));
 
             context.runOnClient(this::checkLayers);
-            context.runOnClient(client -> ArmorToggle.apply(Visibility.DEFAULT));
+            context.runOnClient(client -> {
+                ArmorToggle.apply(Visibility.DEFAULT);
+                client.gui.toastManager().clear();
+                client.gui.hud.getChat().clearMessages(false);
+            });
             context.getInput().pressKey(InputConstants.KEY_Y);
             context.waitForScreen(SettingsScreen.class);
             shot(context, "settings");
@@ -82,6 +89,30 @@ public class ClientTest implements FabricClientGameTest {
             press(context, InputConstants.KEY_LBRACKET, Mode.SHOW_ALL);
             world.getServer().runOnServer(server -> baseline.verify(connection.getServerPlayer()));
             context.runOnClient(client -> local.verify(client.player));
+
+            SettingsTest.exercise(context);
+            camera(context, CameraType.THIRD_PERSON_FRONT, "helmet_only_hidden");
+            context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
+
+            // Only the disposable singleplayer test world is used for transitions.
+            world.getServer().runCommand("execute in minecraft:the_nether run tp @a 0 130 0");
+            context.waitFor(client -> client.level != null && client.level.dimension() == Level.NETHER
+                    && client.gui.screen() == null);
+            context.runOnClient(client -> {
+                SettingsTest.checkSaved();
+                RenderProbe.submit(client, client.player).checkPlayer(4, false, true, false, false);
+            });
+            world.getServer().runCommand("kill @a");
+            context.waitForScreen(DeathScreen.class);
+            context.waitTicks(22);
+            context.clickScreenButton("deathScreen.respawn");
+            context.waitFor(client -> client.player != null && client.player.isAlive()
+                    && client.level.dimension() == Level.OVERWORLD && client.gui.screen() == null);
+            context.runOnClient(client -> SettingsTest.checkSaved());
+        }
+        try (var next = context.worldBuilder().create()) {
+            next.getConnection().waitForChunksDownload();
+            context.runOnClient(client -> SettingsTest.checkSaved());
         }
     }
 

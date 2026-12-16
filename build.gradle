@@ -59,4 +59,7 @@ if (providers.gradleProperty('clientTests').isPresent()) {
         enableClientGameTests = true
         clearRunDirectory = false
     }
+    if (providers.gradleProperty('verifyRestart').isPresent()) {
+        loom.runs.clientGameTest.vmArg '-Darmor_toggle.verifyRestart=true'
+    }
 }

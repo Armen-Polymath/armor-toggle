@@ -50,7 +50,10 @@ record Outfit(List<ItemStack> contents, double armor, double toughness, double r
 
     void verify(Player player) {
         var after = snapshot(player);
-        check(ItemStack.listMatches(contents, after.contents), "Inventory or item components changed");
+        check(contents.size() == after.contents.size(), "Inventory size changed");
+        for (int i = 0; i < contents.size(); i++) {
+            check(ItemStack.matches(contents.get(i), after.contents.get(i)), "Item changed in slot " + i);
+        }
         check(armor > 0 && armor == after.armor, "Armor attribute changed");
         check(toughness > 0 && toughness == after.toughness, "Toughness changed");
         // Unlike armor and toughness, vanilla does not mark knockback resistance as syncable.
