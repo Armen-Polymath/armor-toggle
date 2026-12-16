@@ -12,7 +12,8 @@
   "license": "MIT",
   "environment": "client",
   "entrypoints": {
-    "client": ["io.github.armenpolymath.armortoggle.ArmorToggle"]
+    "client": ["io.github.armenpolymath.armortoggle.ArmorToggle"],
+    "modmenu": ["io.github.armenpolymath.armortoggle.ModMenuIntegration"]
   },
   "mixins": ["armor_toggle.mixins.json"],
   "depends": {
