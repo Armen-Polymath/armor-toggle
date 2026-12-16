@@ -7,5 +7,6 @@ run/
 *.iml
 out/
 *.log
+logs/
 hs_err_pid*
 *.hprof
