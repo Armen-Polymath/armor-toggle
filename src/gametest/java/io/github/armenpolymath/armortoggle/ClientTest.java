@@ -29,6 +29,11 @@ public class ClientTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
         context.waitForScreen(TitleScreen.class);
+        int port = Integer.getInteger("armor_toggle.vanillaServerPort", 0);
+        if (port != 0) {
+            VanillaServerTest.run(context, port);
+            return;
+        }
         context.runOnClient(client -> {
             if (Boolean.getBoolean("armor_toggle.verifyRestart")) SettingsTest.checkSaved();
             long keys = Arrays.stream(client.options.keyMappings)

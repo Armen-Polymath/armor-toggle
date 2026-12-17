@@ -62,4 +62,7 @@ if (providers.gradleProperty('clientTests').isPresent()) {
     if (providers.gradleProperty('verifyRestart').isPresent()) {
         loom.runs.clientGameTest.vmArg '-Darmor_toggle.verifyRestart=true'
     }
+    if (providers.gradleProperty('vanillaServerPort').isPresent()) {
+        loom.runs.clientGameTest.vmArg "-Darmor_toggle.vanillaServerPort=${vanillaServerPort}"
+    }
 }
